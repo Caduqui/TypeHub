@@ -98,6 +98,10 @@ button.secondary:hover {
   background: var(--placeholder);
 }
 
+#status:focus {
+  outline: none;
+}
+
 #status {
   max-width: 70ch;
   margin-block: 2rem 0.75rem;
@@ -118,13 +122,13 @@ button.secondary:hover {
   border-top: 1px solid var(--line);
 }
 
-.repositories a {
+a {
   color: var(--accent);
   text-decoration: none;
   overflow-wrap: anywhere;
 }
 
-.repositories a:hover {
+a:hover {
   color: var(--accent-hover);
   text-decoration: underline;
   text-underline-offset: 0.2em;
@@ -156,6 +160,21 @@ button.secondary:hover {
 
 .stars {
   text-align: right;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.pagination a {
+  padding-block: 0.625rem;
+  font-weight: 600;
 }
 
 .skeleton-row {

@@ -7,8 +7,12 @@ const dayFormat = new Intl.RelativeTimeFormat(LOCALE, { numeric: 'auto' });
 // Sem 'auto', que devolveria “ano passado” e quebraria a frase “atualizado …”.
 const longSpanFormat = new Intl.RelativeTimeFormat(LOCALE);
 
+export function formatNumber(value: number): string {
+  return numberFormat.format(value);
+}
+
 export function formatCount(count: number, singular: string, plural: string): string {
-  return `${numberFormat.format(count)} ${count === 1 ? singular : plural}`;
+  return `${formatNumber(count)} ${count === 1 ? singular : plural}`;
 }
 
 export function formatDaysAgo(isoDate: string, now = new Date()): string {

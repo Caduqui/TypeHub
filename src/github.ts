@@ -45,7 +45,7 @@ interface ApiSearchResponse {
 const SEARCH_URL = 'https://api.github.com/search/repositories';
 const PAGE_SIZE = 20;
 // A API responde 422 para qualquer página além dos primeiros 1000 resultados.
-const MAX_REACHABLE_RESULTS = 1000;
+export const MAX_REACHABLE_RESULTS = 1000;
 export const MAX_PAGE = MAX_REACHABLE_RESULTS / PAGE_SIZE;
 
 export async function searchRepositories(

@@ -29,6 +29,11 @@ function pageWith(fullName: string): SearchPage {
   };
 }
 
+function renderApp() {
+  document.body.innerHTML = new DOMParser().parseFromString(html, 'text/html').body.innerHTML;
+  startApp(document);
+}
+
 function submit(term: string) {
   const input = document.querySelector<HTMLInputElement>('#term');
   if (input) input.value = term;
@@ -41,8 +46,9 @@ const statusText = () => document.querySelector('#status')?.textContent;
 const links = () => [...document.querySelectorAll<HTMLAnchorElement>('.repositories a')];
 
 beforeEach(() => {
-  document.body.innerHTML = new DOMParser().parseFromString(html, 'text/html').body.innerHTML;
-  startApp(document);
+  history.replaceState(null, '', '/');
+  vi.stubGlobal('scrollTo', vi.fn());
+  renderApp();
 });
 
 afterEach(() => search.mockReset());
@@ -108,5 +114,56 @@ describe('busca', () => {
     await Promise.resolve();
 
     expect(links()[0]?.textContent).toBe('novo/repo');
+  });
+});
+
+describe('navegação', () => {
+  const manyPages = (): SearchPage => ({ ...pageWith('a/b'), total: 60, pageCount: 3 });
+  const pageLinks = () => [...document.querySelectorAll<HTMLAnchorElement>('.pagination a')];
+
+  it('guarda a busca na URL', async () => {
+    search.mockResolvedValue(pageWith('a/b'));
+
+    submit('react');
+
+    await vi.waitFor(() => expect(links()).toHaveLength(1));
+    expect(location.search).toBe('?q=react');
+    expect(document.querySelector('.pagination')).toBeNull();
+  });
+
+  it('avança para a próxima página', async () => {
+    search.mockImplementation(async () => manyPages());
+    submit('react');
+    await vi.waitFor(() => expect(pageLinks().map((a) => a.textContent)).toEqual(['Próxima']));
+
+    pageLinks()[0]?.click();
+
+    await vi.waitFor(() =>
+      expect(pageLinks().map((a) => a.textContent)).toEqual(['Anterior', 'Próxima']),
+    );
+    expect(location.search).toBe('?q=react&page=2');
+    expect(search.mock.lastCall?.slice(0, 2)).toEqual(['react', 2]);
+  });
+
+  it('refaz a busca ao voltar no histórico', async () => {
+    search.mockResolvedValue(pageWith('a/b'));
+    history.replaceState(null, '', '?q=vue');
+
+    window.dispatchEvent(new PopStateEvent('popstate'));
+
+    await vi.waitFor(() => expect(links()).toHaveLength(1));
+    expect(search.mock.lastCall?.[0]).toBe('vue');
+    expect(document.querySelector<HTMLInputElement>('#term')?.value).toBe('vue');
+  });
+
+  it('abre a última página quando a URL pede uma que não existe', async () => {
+    search.mockResolvedValueOnce({ ...manyPages(), repositories: [] });
+    search.mockResolvedValueOnce(manyPages());
+    history.replaceState(null, '', '?q=react&page=9');
+
+    renderApp();
+
+    await vi.waitFor(() => expect(links()).toHaveLength(1));
+    expect(location.search).toBe('?q=react&page=3');
   });
 });

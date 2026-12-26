@@ -1,6 +1,7 @@
 /** @author Guilherme Conte */
-import { formatCount, formatDaysAgo } from './format';
-import { SearchError, type Repository, type SearchPage } from './github';
+import { formatCount, formatDaysAgo, formatNumber } from './format';
+import { MAX_REACHABLE_RESULTS, SearchError, type Repository, type SearchPage } from './github';
+import { routeHref, type Route } from './route';
 
 const SKELETON_ROWS = 6;
 
@@ -8,7 +9,9 @@ export function summaryText(term: string, { total }: SearchPage): string {
   if (total === 0) {
     return `Nenhum repositório com “${term}” no nome. Confira a grafia ou tente só uma parte do nome.`;
   }
-  return `${formatCount(total, 'repositório', 'repositórios')} com “${term}” no nome`;
+  const summary = `${formatCount(total, 'repositório', 'repositórios')} com “${term}” no nome`;
+  if (total <= MAX_REACHABLE_RESULTS) return summary;
+  return `${summary}. O GitHub só mostra os primeiros ${formatNumber(MAX_REACHABLE_RESULTS)}.`;
 }
 
 export function errorText(error: unknown, now = new Date()): string {
@@ -50,6 +53,32 @@ export function retryButton(onRetry: () => void): HTMLElement {
   button.type = 'button';
   button.addEventListener('click', onRetry);
   return button;
+}
+
+export function pagination(
+  route: Route,
+  pageCount: number,
+  onOpen: (route: Route) => void,
+): HTMLElement {
+  const nav = element('nav', 'pagination');
+  nav.setAttribute('aria-label', 'Páginas de resultados');
+
+  const link = (text: string, page: number) => {
+    const target = { ...route, page };
+    const anchor = element('a', undefined, text);
+    anchor.href = routeHref(target);
+    anchor.addEventListener('click', (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      onOpen(target);
+    });
+    return anchor;
+  };
+
+  if (route.page > 1) nav.append(link('Anterior', route.page - 1));
+  nav.append(element('span', undefined, `Página ${route.page} de ${pageCount}`));
+  if (route.page < pageCount) nav.append(link('Próxima', route.page + 1));
+  return nav;
 }
 
 function repositoryRow(repository: Repository): HTMLElement {
