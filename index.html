@@ -5,9 +5,33 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>TypeHub</title>
     <meta name="description" content="Busque repositórios do GitHub pelo nome." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <main id="app"></main>
+    <header>
+      <h1>TypeHub</h1>
+      <form id="search" role="search" novalidate>
+        <label for="term">Nome do repositório</label>
+        <div class="search-row">
+          <input
+            id="term"
+            name="term"
+            type="search"
+            autocomplete="off"
+            autocapitalize="none"
+            spellcheck="false"
+            maxlength="100"
+            aria-describedby="status"
+          />
+          <button type="submit">Buscar</button>
+        </div>
+      </form>
+    </header>
+    <main>
+      <p id="status" role="status">Digite o nome, ou parte dele, para buscar no GitHub.</p>
+      <div id="results"></div>
+    </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

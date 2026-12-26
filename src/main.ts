@@ -1,2 +1,4 @@
 /** @author Guilherme Conte */
-document.querySelector('#app')?.replaceChildren('TypeHub');
+import { startApp } from './app';
+
+startApp(document);
