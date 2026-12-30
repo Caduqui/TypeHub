@@ -1,6 +1,6 @@
-# TypeHub
+@author Guilherme Conte
 
-Busca de repositórios do GitHub pelo nome, feita em TypeScript.
+A ideia do TypeHub é de buscar dados de repositórios do GitHub pelo nome, feita em TypeScript.
 
 Digite um nome, ou parte dele, e o TypeHub lista os repositórios com nome igual ou parecido. Cada item tem o link para o repositório no GitHub, a descrição, a linguagem, o número de estrelas e a data da última atualização do código.
 
@@ -43,10 +43,3 @@ As chamadas são feitas sem token, porque ele ficaria visível no navegador. Por
 - `src/app.ts`: liga o formulário, a URL, a API e a tela
 - `src/format.ts`: números e datas em português
 
-## Tecnologias
-
-TypeScript, Vite, Vitest, ESLint e Prettier, sem framework.
-
----
-
-@author Guilherme Conte
